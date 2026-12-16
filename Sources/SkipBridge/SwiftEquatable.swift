@@ -106,6 +106,11 @@ public final class SwiftEquatable: SwiftPeerBridged, skip.lib.SwiftProjecting {
     // SKIP EXTERN
     private func Swift_equals(Swift_peer: SwiftObjectPointer, other: SwiftObjectPointer) -> Bool
 
+    // Equatable provides no hash. Equal peers must still share a hash code for Kotlin collections.
+    public override func hashCode() -> Int {
+        return 0
+    }
+
     public override func toString() -> String {
         return Swift_description(Swift_peer)
     }

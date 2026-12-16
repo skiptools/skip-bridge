@@ -3,14 +3,14 @@
 /// Utility type used to provide an `AnyHashable` equivalent to Kotlin, where the underlying type
 /// is not necessarily bridged.
 public final class SwiftHashable: Hashable, CustomStringConvertible {
-    private let comparator: (Any) -> Bool
-    private let hasher: (inout Hasher) -> Void
+    private let hashable: AnyHashable
     private let describer: () -> String
 
     public init<T>(_ value: T, description: (() -> String)? = nil) where T : Hashable {
         self.value = value
-        self.hasher = { $0.combine(value) }
-        self.comparator = { value == $0 as? T }
+        // Cast through Any so a non-nil optional and its wrapped value share the same base,
+        // equality and hash. AnyHashable(value) alone can preserve the optional wrapper.
+        self.hashable = (self.value as? AnyHashable) ?? AnyHashable(value)
         self.describer = description ?? { String(describing: value) }
     }
 
@@ -18,19 +18,15 @@ public final class SwiftHashable: Hashable, CustomStringConvertible {
 
     /// Unwrap the value if it is `AnyHashable` to its base value.
     public var base: Any {
-        if let hashable = value as? AnyHashable {
-            return hashable.base
-        } else {
-            return value
-        }
+        return hashable.base
     }
 
     public func hash(into hasher: inout Hasher) {
-        self.hasher(&hasher)
+        hasher.combine(hashable)
     }
 
     public static func ==(lhs: SwiftHashable, rhs: SwiftHashable) -> Bool {
-        return lhs.comparator(rhs.value)
+        return lhs.hashable == rhs.hashable
     }
 
     public var description: String {
