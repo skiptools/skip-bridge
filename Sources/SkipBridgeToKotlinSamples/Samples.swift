@@ -415,6 +415,10 @@ public var swiftHashable1: AnyHashable = SwiftHashable(HashableEnum.first)
 public var swiftHashable2: AnyHashable = SwiftHashable(HashableEnum.first)
 public var swiftHashable3: AnyHashable = SwiftHashable(HashableEnum.second)
 
+public func swiftEquatable(_ value: Int) -> Any {
+    SwiftEquatable(value)
+}
+
 // SKIP @nobridge
 public enum HashableEnum : Hashable {
     case first

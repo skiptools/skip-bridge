@@ -722,6 +722,38 @@ final class BridgeToKotlinTests: XCTestCase {
         }
     }
 
+    func testSwiftEquatablePeers() {
+        let first = swiftEquatable(1) as! SwiftEquatable
+        let second = swiftEquatable(1) as! SwiftEquatable
+        let different = swiftEquatable(2) as! SwiftEquatable
+        XCTAssertEqual(first, second)
+        XCTAssertNotEqual(first, different)
+        #if SKIP
+        let values = kotlin.collections.hashSetOf(first)
+        XCTAssertTrue(values.contains(second))
+        XCTAssertFalse(values.contains(different))
+        XCTAssertEqual(first.hashCode(), second.hashCode())
+        #endif
+    }
+
+    #if !SKIP
+    func testSwiftHashableErasedValues() {
+        // An optional selection must match a non-optional tag.
+        func check<T: Hashable>(_ value: T) {
+            let tag = SwiftHashable(value)
+            let selection = SwiftHashable(Optional(value))
+            XCTAssertEqual(tag, selection)
+            XCTAssertEqual(selection, tag)
+            XCTAssertEqual(tag.hashValue, selection.hashValue)
+            XCTAssertTrue(Set([tag]).contains(selection))
+            XCTAssertTrue(type(of: selection.base) == T.self)
+        }
+        check(1)
+        check("one")
+        check(HashableEnum.first)
+    }
+    #endif
+
     func testSwiftHashable() {
         XCTAssertEqual(swiftHashable1, swiftHashable2)
         XCTAssertEqual(swiftHashable1.hashValue, swiftHashable2.hashValue)
